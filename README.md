@@ -2,6 +2,8 @@
 
 A calm, private new-tab page for Chrome: a big clock, your own apps, and the widgets you actually use.
 
+![Home Tab](assets/screenshot.jpg)
+
 ## What it does
 
 - **Clock and wallpaper** – a large clock that can sit behind the hills in your wallpaper, with colours, size and position you choose.
