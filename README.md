@@ -1,3 +1,5 @@
+> **Home Tab** is Nabeel's personal copy of [BetterTab](https://github.com/rahul-codes-insta/better-tab) by Rahul Codes (MIT). Renamed, self-update turned off, GitLab tokens sent over https only.
+
 <p align="center"><img src="assets/logo.png" width="112" height="112" alt="BetterTab logo"></p>
 
 <h1 align="center">BetterTab</h1>

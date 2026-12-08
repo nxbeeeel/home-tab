@@ -1,4 +1,4 @@
-// "A new version is out": once a day BetterTab asks GitHub for the latest release and, when it's
+// "A new version is out": once a day Home Tab asks GitHub for the latest release and, when it's
 // newer than the version installed, the new tab shows a small notice with What's new and Download.
 // It can only tell you: an extension loaded with "Load unpacked" isn't updated by the browser.
 //
@@ -7,7 +7,7 @@
 import * as store from './store.js';
 import { note } from './quiet-errors.js';
 
-export const REPO = 'rahul-codes-insta/better-tab';
+export const REPO = 'nxbeeeel/better-tab';
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 const KEY = 'upd:last';            // { at, latest } — the last check, so it runs once a day
 const DISMISSED = 'upd:dismissed'; // the version whose notice you closed

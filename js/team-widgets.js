@@ -165,6 +165,7 @@ async function gl(auth, path) {
 const glHost = (s) => {
   s = String(s || '').trim() || 'https://gitlab.com';
   if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  s = s.replace(/^http:\/\//i, "https://"); // never send a token over plain http
   try { const u = new URL(s); return u.origin; } catch { return null; }
 };
 // "group/project", or a project URL → "group/project"
