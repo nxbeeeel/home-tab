@@ -12,22 +12,30 @@ const CACHE = 'gacc:list';
 const MAX = 10;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
 
-async function readSlot(u) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    // Don't follow a redirect to Google's sign-in page. That is what pops the account
-    // chooser in the Chrome menu. A signed-in inbox answers here on its own.
-    const r = await fetch(`https://mail.google.com/mail/u/${u}/feed/atom`, { credentials: 'include', redirect: 'manual', cache: 'no-store', signal: ctrl.signal });
-    if (r.type === 'opaqueredirect' || !r.ok) return null;
-    const xml = await r.text();
-    // <title>Gmail - Inbox for name@gmail.com</title>
-    const email = ((xml.match(/<title>([^<]*)<\/title>/) || [])[1]?.match(EMAIL) || xml.match(EMAIL) || [])[0];
-    if (!email) return null;
-    return { index: u, email };
-  } finally {
-    clearTimeout(t);
-  }
+// A number that isn't signed in answers "401, BASIC realm=mail.google.com", and with fetch()
+// Chrome turns that into a Username/Password box over the page. XMLHttpRequest given a dummy
+// user and password answers the challenge itself, so the 401 comes back here quietly and no
+// box is shown. A signed-in inbox answers 200 on the first try with the browser's own cookies;
+// the dummy details are only ever sent to mail.google.com after a 401.
+function readSlot(u) {
+  return new Promise((resolve) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', `https://mail.google.com/mail/u/${u}/feed/atom?t=${Date.now()}`, true, 'hometab', 'no-password');
+    x.withCredentials = true;
+    x.timeout = 8000;
+    x.onload = () => {
+      // Only trust an answer that came from Gmail's feed itself (not a sign-in page it moved to).
+      let host = '';
+      try { host = new URL(x.responseURL).hostname; } catch { /* no URL */ }
+      if (x.status !== 200 || host !== 'mail.google.com') return resolve(null);
+      const xml = x.responseText || '';
+      // <title>Gmail - Inbox for name@gmail.com</title>
+      const email = ((xml.match(/<title>([^<]*)<\/title>/) || [])[1]?.match(EMAIL) || xml.match(EMAIL) || [])[0];
+      resolve(email ? { index: u, email } : null);
+    };
+    x.onerror = x.ontimeout = x.onabort = () => resolve(null);
+    x.send();
+  });
 }
 
 /** [{ index, email }] in /u/N order. Throws when Gmail can't be reached at all. */
